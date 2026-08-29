@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Dashboard{% endblock %}
+{% block contenido %}
+<h1>Dashboard</h1>
+
+{% if not generado %}
+<p class="subt">Aquí van a aparecer tus resultados. Antes necesitas tres cosas:</p>
+
+<section>
+  <ol style="margin:0 0 18px; padding-left:20px;">
+    <li>Agrega tus <a href="/productos">productos</a>, <a href="/ciudades">ciudades</a> y <a href="/clientes">clientes</a>.</li>
+    <li>Registra al menos una <a href="/ventas">venta</a>.</li>
+    <li>Dale clic a <strong>Actualizar dashboard</strong>, arriba.</li>
+  </ol>
+  <p class="ayuda" style="margin-bottom:10px;">Así se ve una gráfica una vez actualizas el dashboard (esto es solo un ejemplo, no tus datos):</p>
+  <img src="/static/ejemplo.png" style="max-width:420px;">
+</section>
+{% else %}
+<section>
+  {{ resumen_html|safe }}
+</section>
+
+<section>
+  <h2>Gráficas</h2>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
+    {% for img in imagenes %}
+      <img src="/img/{{ img }}">
+    {% endfor %}
+  </div>
+</section>
+
+<a class="botonlink" href="/exportar/pedidos.csv">Descargar pedidos.csv</a>
+{% endif %}
+{% endblock %}

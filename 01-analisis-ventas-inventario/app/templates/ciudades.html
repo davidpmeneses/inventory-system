@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_paginacion.html" as pag %}
+{% block titulo %}Ciudades{% endblock %}
+{% block contenido %}
+<h1>Ciudades</h1>
+<p class="subt">Cada ciudad puede tener varias zonas. Se usan para repartir los pedidos y calcular retrasos en la entrega.</p>
+
+<section>
+  <table>
+    <thead>
+      <tr><th>Ciudad</th><th>Sector</th><th class="num">Participación</th><th class="num">% entrega tarde</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in paginacion.items %}
+      <tr>
+        <td>{{ c.ciudad }}</td>
+        <td>{{ c.sector }}</td>
+        <td class="num">{{ c.peso_participacion }}</td>
+        <td class="num">{{ (c.prob_entrega_tarde * 100)|round(1) }}%</td>
+        <td>
+          <form method="post" action="/ciudades/eliminar/{{ c.id }}">
+            <button type="submit" class="peligro">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ pag.render(paginacion, "/ciudades") }}
+
+  <form method="post" action="/ciudades/agregar" class="fila">
+    <div><label>Ciudad</label><input name="ciudad" required></div>
+    <div><label>Sector / zona</label><input name="sector" required></div>
+    <div><label>Participación relativa</label><input name="peso_participacion" type="number" step="1" value="10" required></div>
+    <div><label>% entrega tarde (0-100)</label><input name="prob_entrega_tarde" type="number" step="1" min="0" max="100" value="10" required></div>
+    <div><button type="submit">Agregar</button></div>
+  </form>
+</section>
+{% endblock %}

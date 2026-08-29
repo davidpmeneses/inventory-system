@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "_paginacion.html" as pag %}
+{% block titulo %}Productos{% endblock %}
+{% block contenido %}
+<h1>Productos</h1>
+<p class="subt">Estos son los productos que se venden, con su stock disponible.</p>
+
+<section>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Nombre</th><th>Categoría</th><th class="num">Precio</th><th>Moneda</th><th>Demanda</th><th class="num">Stock</th><th>Ajustar stock</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in paginacion.items %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.nombre }}</td>
+        <td>{{ p.categoria }}</td>
+        <td class="num">{{ '%.2f'|format(p.precio_unitario) }}</td>
+        <td>{{ p.moneda }}</td>
+        <td>{{ p.demanda|capitalize }}</td>
+        <td class="num">{{ p.stock }}</td>
+        <td>
+          <form method="post" action="/productos/{{ p.id }}/ajustar_stock" style="display:flex; gap:6px; align-items:center;">
+            <input name="cantidad" type="number" min="1" value="1" style="width:70px;">
+            <button type="submit" name="tipo" value="entrada" class="secundario">+</button>
+            <button type="submit" name="tipo" value="salida" class="secundario">−</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="/productos/eliminar/{{ p.id }}">
+            <button type="submit" class="peligro">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ pag.render(paginacion, "/productos") }}
+
+  <form method="post" action="/productos/agregar" class="fila">
+    <div><label>ID</label><input name="id" required></div>
+    <div><label>Nombre</label><input name="nombre" required></div>
+    <div><label>Categoría</label><input name="categoria" required></div>
+    <div><label>Precio</label><input name="precio_unitario" type="number" step="0.01" required></div>
+    <div>
+      <label>Moneda</label>
+      <select name="moneda">
+        <option value="COP">COP</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+      </select>
+    </div>
+    <div>
+      <label>Demanda</label>
+      <select name="demanda">
+        <option value="baja">Baja</option>
+        <option value="media" selected>Media</option>
+        <option value="alta">Alta</option>
+      </select>
+    </div>
+    <div><label>Stock inicial</label><input name="stock" type="number" min="0" value="0"></div>
+    <div><button type="submit">Agregar</button></div>
+  </form>
+</section>
+{% endblock %}

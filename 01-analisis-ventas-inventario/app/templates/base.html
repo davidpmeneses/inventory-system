@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Panel{% endblock %}</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  nav {
+    background: #f2f2f2;
+    border-bottom: 1px solid #d0d0d0;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  nav .brand { font-weight: 600; }
+  nav .enlaces a { color: #333333; text-decoration: none; margin-right: 18px; font-size: 14px; }
+  nav .enlaces a:last-child { margin-right: 0; }
+  nav a.activo { font-weight: 700; text-decoration: underline; }
+  .barra-accion {
+    background: #eef1f6;
+    border-bottom: 1px solid #d0d0d0;
+    padding: 10px 24px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 36px 20px 60px; }
+  h1 { font-size: 1.4rem; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 0 0 14px; }
+  .subt { color: #555555; margin: 0 0 20px; font-size: 14px; }
+  section { border: 1px solid #d0d0d0; padding: 18px 20px; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e0e0e0; }
+  th { color: #555555; font-weight: 600; font-size: 12.5px; text-transform: uppercase; }
+  td.num, th.num { text-align: right; }
+  form.fila { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: end; }
+  form.fila > div { flex: 1 1 130px; }
+  label { display: block; font-size: 12.5px; color: #555555; margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid #b0b0b0;
+    font-size: 14px;
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid #111111;
+    background: #111111;
+    color: #ffffff;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  button:hover { background: #333333; }
+  button.secundario { background: #ffffff; color: #111111; }
+  button.secundario:hover { background: #eeeeee; }
+  button.peligro { background: #ffffff; color: #b3261e; border-color: #b3261e; padding: 4px 8px; font-size: 13px; }
+  button.peligro:hover { background: #fbeceb; }
+  .botonlink {
+    display: inline-block;
+    border: 1px solid #111111;
+    background: #ffffff;
+    color: #111111;
+    padding: 7px 13px;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .botonlink:hover { background: #eeeeee; }
+  .flash { border: 1px solid #2a6b4e; color: #2a6b4e; padding: 8px 12px; margin-bottom: 16px; font-size: 14px; }
+  .flash.error { border-color: #b3261e; color: #b3261e; }
+  .ayuda { color: #777777; font-size: 12.5px; margin-top: 6px; }
+  .paginacion { display: flex; gap: 10px; margin-top: 14px; align-items: center; font-size: 13px; }
+  img { max-width: 100%; border: 1px solid #d0d0d0; }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">Panel de ventas</span>
+  <div class="enlaces">
+    <a href="/productos" class="{{ 'activo' if activo == 'productos' else '' }}">Productos</a>
+    <a href="/ciudades" class="{{ 'activo' if activo == 'ciudades' else '' }}">Ciudades</a>
+    <a href="/clientes" class="{{ 'activo' if activo == 'clientes' else '' }}">Clientes</a>
+    <a href="/ventas" class="{{ 'activo' if activo == 'ventas' else '' }}">Ventas</a>
+    <a href="/configuracion" class="{{ 'activo' if activo == 'configuracion' else '' }}">Configuración</a>
+    <a href="/dashboard" class="{{ 'activo' if activo == 'dashboard' else '' }}">Dashboard</a>
+  </div>
+</nav>
+<div class="barra-accion">
+  <form method="post" action="/actualizar">
+    <button type="submit">Actualizar dashboard</button>
+  </form>
+</div>
+<main>
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, mensaje in mensajes %}
+      <div class="flash {{ 'error' if categoria == 'error' else '' }}">{{ mensaje }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

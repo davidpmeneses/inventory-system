@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% import "_paginacion.html" as pag %}
+{% block titulo %}Clientes{% endblock %}
+{% block contenido %}
+<h1>Clientes</h1>
+<p class="subt">Tus clientes reales. La prioridad de compra es opcional: 1 es normal, más alto compra más seguido.</p>
+
+<section>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Nombre</th><th>Dirección</th><th>Ciudad</th><th>Registrado</th><th class="num">Prioridad</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in paginacion.items %}
+      <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.nombre }}</td>
+        <td>{{ c.direccion or "—" }}</td>
+        <td>{{ c.ciudad.ciudad }} - {{ c.ciudad.sector }}</td>
+        <td>{{ c.fecha_registro }}</td>
+        <td class="num">{{ c.peso_compra }}</td>
+        <td>
+          <form method="post" action="/clientes/eliminar/{{ c.id }}">
+            <button type="submit" class="peligro">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ pag.render(paginacion, "/clientes") }}
+
+  {% if not ciudades %}
+    <p class="ayuda">Agrega primero una <a href="/ciudades">ciudad</a> antes de poder registrar clientes.</p>
+  {% else %}
+    <form method="post" action="/clientes/agregar" class="fila">
+      <div><label>Nombre</label><input name="nombre" required></div>
+      <div><label>Dirección</label><input name="direccion"></div>
+      <div>
+        <label>Ciudad</label>
+        <select name="ciudad_id" required>
+          {% for c in ciudades %}
+          <option value="{{ c.id }}">{{ c.ciudad }} - {{ c.sector }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div><label>Prioridad de compra</label><input name="peso_compra" type="number" step="0.1" value="1"></div>
+      <div><button type="submit">Agregar</button></div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

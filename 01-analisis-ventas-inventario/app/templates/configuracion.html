@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Configuración{% endblock %}
+{% block contenido %}
+<h1>Configuración</h1>
+<p class="subt">Nombre del negocio, moneda y reglas del análisis. Se aplican la próxima vez que actualices el dashboard.</p>
+
+<section>
+  <form method="post" action="/configuracion/guardar">
+    <div class="fila">
+      <div><label>Nombre del negocio</label><input name="negocio_nombre" value="{{ config.negocio_nombre }}" required></div>
+      <div><label>Moneda base</label><input name="moneda_base" value="{{ config.moneda_base }}" required></div>
+      <div><label>Monedas a mostrar (coma)</label><input name="monedas_mostrar" value="{{ config.monedas_mostrar|join(', ') }}" required></div>
+    </div>
+    <div class="fila">
+      <div><label>Ventana de recompra (días)</label><input name="ventana_recompra_dias" type="number" value="{{ config.ventana_recompra_dias }}" required></div>
+      <div><label>Top N productos</label><input name="top_n_productos" type="number" value="{{ config.top_n_productos }}" required></div>
+      <div><label>Top N clientes</label><input name="top_n_clientes" type="number" value="{{ config.top_n_clientes }}" required></div>
+    </div>
+    <p class="ayuda">Tasas de cambio frente a {{ config.moneda_base }} (1 unidad de esa moneda = X {{ config.moneda_base }}):</p>
+    <div class="fila">
+      {% for moneda, tasa in config.tasas_cambio.items() %}
+      {% if moneda != config.moneda_base %}
+      <div><label>{{ moneda }}</label><input name="tasa_{{ moneda }}" type="number" step="0.01" value="{{ tasa }}"></div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    <div style="margin-top:16px"><button type="submit">Guardar</button></div>
+  </form>
+</section>
+{% endblock %}

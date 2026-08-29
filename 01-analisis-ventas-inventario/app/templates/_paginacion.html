@@ -1,0 +1,11 @@
+{% macro render(paginacion, base_url) %}
+<div class="paginacion">
+  {% if paginacion.has_prev %}
+    <a class="botonlink" href="{{ base_url }}?page={{ paginacion.prev_num }}">Anterior</a>
+  {% endif %}
+  <span>Página {{ paginacion.page }} de {{ paginacion.pages or 1 }} ({{ paginacion.total }} en total)</span>
+  {% if paginacion.has_next %}
+    <a class="botonlink" href="{{ base_url }}?page={{ paginacion.next_num }}">Siguiente</a>
+  {% endif %}
+</div>
+{% endmacro %}

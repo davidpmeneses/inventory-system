@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "_paginacion.html" as pag %}
+{% block titulo %}Ventas{% endblock %}
+{% block contenido %}
+<h1>Ventas</h1>
+<p class="subt">Registra qué compró cada cliente. El stock del producto baja solo.</p>
+
+<section>
+  {% if not clientes or not productos %}
+    <p class="ayuda">
+      Para registrar una venta necesitas al menos un
+      {% if not productos %}<a href="/productos">producto</a>{% endif %}
+      {% if not productos and not clientes %} y un {% endif %}
+      {% if not clientes %}<a href="/clientes">cliente</a>{% endif %}.
+    </p>
+  {% else %}
+    <form method="post" action="/ventas/registrar" class="fila">
+      <div>
+        <label>Cliente</label>
+        <select name="cliente_id" required>
+          {% for c in clientes %}
+          <option value="{{ c.id }}">{{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Producto</label>
+        <select name="producto_id" required>
+          {% for p in productos %}
+          <option value="{{ p.id }}">{{ p.nombre }} — stock: {{ p.stock }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div><label>Cantidad</label><input name="cantidad" type="number" min="1" value="1" required></div>
+      <div>
+        <label>Entrega</label>
+        <select name="estado_entrega">
+          <option value="A tiempo">A tiempo</option>
+          <option value="Tarde">Tarde</option>
+        </select>
+      </div>
+      <div><button type="submit">Registrar venta</button></div>
+    </form>
+  {% endif %}
+</section>
+
+<section>
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th class="num">Cantidad</th><th>Entrega</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for v in paginacion.items %}
+      <tr>
+        <td>{{ v.fecha }}</td>
+        <td>{{ v.cliente.nombre }}</td>
+        <td>{{ v.producto.nombre }}</td>
+        <td class="num">{{ v.cantidad }}</td>
+        <td>{{ v.estado_entrega }}</td>
+        <td>
+          <form method="post" action="/ventas/eliminar/{{ v.id }}">
+            <button type="submit" class="peligro">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Todavía no hay ventas registradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if paginacion.items %}{{ pag.render(paginacion, "/ventas") }}{% endif %}
+</section>
+{% endblock %}
